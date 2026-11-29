@@ -1,0 +1,39 @@
+name: Monitor Proventos e Relatorios
+
+on:
+  schedule:
+    # 19h30 BRT (22:30 UTC) e 21h30 BRT (00:30 UTC do dia seguinte), seg a sex
+    - cron: "30 22 * * 1-5"
+    - cron: "30 0 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rodar-proventos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Executar monitoramento de proventos e relatorios
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python proventos_relatorios.py
+
+      - name: Salvar registro de avisos enviados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ultimo_provento.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Atualiza registro de proventos e comunicados"
+            git push
+          fi
