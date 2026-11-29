@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 ARQUIVO_ESTADO = "ultimo_provento.json"
 FUSO_BR = timezone(timedelta(hours=-3))
-DIAS_ANTECEDENCIA = 4
+DIAS_ANTECEDENCIA_LOTE = [4, 3, 2, 1]
 
 # Feriados nacionais fixos e móveis relevantes (MM-DD ou YYYY-MM-DD)
 FERIADOS_FIXOS = {
@@ -118,7 +118,7 @@ def carregar_estado():
 
 
 def salvar_estado(estado):
-    estado["alertas_lote_enviados"] = estado["alertas_lote_enviados"][-120:]
+    estado["alertas_lote_enviados"] = estado["alertas_lote_enviados"][-160:]
     estado["noticias_enviadas"] = estado["noticias_enviadas"][-300:]
     with open(ARQUIVO_ESTADO, "w", encoding="utf-8") as f:
         json.dump(estado, f, ensure_ascii=False, indent=2)
@@ -156,30 +156,37 @@ def obter_itens_em_janela(hoje):
             )
 
         for data_com in candidatos:
-            data_aviso = subtrair_dias_uteis(data_com, DIAS_ANTECEDENCIA)
-            if hoje == data_aviso:
-                itens.append({
-                    "ticker": ticker,
-                    "data_com": data_com,
-                    "ultimo_provento": info["ultimo_provento"],
-                })
-                break
+            for dias_antes in DIAS_ANTECEDENCIA_LOTE:
+                data_aviso = subtrair_dias_uteis(data_com, dias_antes)
+                if hoje == data_aviso:
+                    itens.append({
+                        "ticker": ticker,
+                        "data_com": data_com,
+                        "dias_restantes": dias_antes,
+                        "ultimo_provento": info["ultimo_provento"],
+                    })
+                    break
+            else:
+                continue
+            break
 
-    itens.sort(key=lambda x: (x["data_com"], x["ticker"]))
+    itens.sort(key=lambda x: (x["dias_restantes"], x["data_com"], x["ticker"]))
     return itens
 
 
 def montar_mensagem_lote(hoje, itens):
     linhas = [
-        f"<b>Janela Data-Com (4 dias úteis) — {hoje.strftime('%d/%m/%Y')}</b>",
+        f"<b>Radar Data-Com (4, 3, 2 e 1 d.u.) — {hoje.strftime('%d/%m/%Y')}</b>",
         "",
     ]
     for item in itens:
         valor_fmt = f"R$ {item['ultimo_provento']:.4f}".replace(".", ",")
         data_fmt = item["data_com"].strftime("%d/%m")
+        d_rest = item["dias_restantes"]
+        aviso_extra = " (amanhã é Data-Com)" if d_rest == 1 else ""
         linhas.append(
             f"• <b>{item['ticker']}</b> — Data-Com: <b>{data_fmt}</b> | "
-            f"Faltam: <b>{DIAS_ANTECEDENCIA} d.u.</b> | Últ. prov.: {valor_fmt}"
+            f"Faltam: <b>{d_rest} d.u.</b>{aviso_extra} | Últ. prov.: {valor_fmt}"
         )
     linhas.append("")
     linhas.append("Conferir P/VP e cotação antes da compra.")
@@ -221,11 +228,12 @@ def main():
     hoje = datetime.now(FUSO_BR).date()
     estado = carregar_estado()
 
-    # 1. Alerta consolidado em lote para FIIs/Fiagros (4 dias úteis antes da Data-Com)
+    # 1. Alerta consolidado em lote para FIIs/Fiagros (4, 3, 2 e 1 dia útil antes)
     itens_lote = obter_itens_em_janela(hoje)
     if itens_lote:
         chave_lote = f"{hoje.isoformat()}|" + ",".join(
-            f"{i['ticker']}:{i['data_com'].isoformat()}" for i in itens_lote
+            f"{i['ticker']}:{i['data_com'].isoformat()}:{i['dias_restantes']}"
+            for i in itens_lote
         )
         if chave_lote not in estado["alertas_lote_enviados"]:
             msg_lote = montar_mensagem_lote(hoje, itens_lote)
