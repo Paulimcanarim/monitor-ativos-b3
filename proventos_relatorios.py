@@ -107,18 +107,30 @@ def data_com_prevista_no_mes(ano, mes, dia_base):
 
 
 def carregar_estado():
+    padrao = {"alertas_lote_enviados": [], "noticias_enviadas": []}
     if not os.path.exists(ARQUIVO_ESTADO):
-        return {"alertas_lote_enviados": [], "noticias_enviadas": []}
-    with open(ARQUIVO_ESTADO, "r", encoding="utf-8") as f:
-        dados = json.load(f)
-    dados.setdefault("alertas_lote_enviados", [])
-    dados.setdefault("noticias_enviadas", [])
+        return padrao
+    try:
+        with open(ARQUIVO_ESTADO, "r", encoding="utf-8") as f:
+            dados = json.load(f)
+    except Exception:
+        return padrao
+
+    if not isinstance(dados, dict):
+        return padrao
+
+    if not isinstance(dados.get("alertas_lote_enviados"), list):
+        dados["alertas_lote_enviados"] = []
+    if not isinstance(dados.get("noticias_enviadas"), list):
+        dados["noticias_enviadas"] = []
     return dados
 
 
 def salvar_estado(estado):
-    estado["alertas_lote_enviados"] = estado["alertas_lote_enviados"][-160:]
-    estado["noticias_enviadas"] = estado["noticias_enviadas"][-300:]
+    if not isinstance(estado, dict):
+        estado = {"alertas_lote_enviados": [], "noticias_enviadas": []}
+    estado["alertas_lote_enviados"] = list(estado.get("alertas_lote_enviados", []))[-160:]
+    estado["noticias_enviadas"] = list(estado.get("noticias_enviadas", []))[-300:]
     with open(ARQUIVO_ESTADO, "w", encoding="utf-8") as f:
         json.dump(estado, f, ensure_ascii=False, indent=2)
 
