@@ -4,7 +4,6 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-import requests
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -129,14 +128,21 @@ def enviar_telegram(texto):
         print("Aviso: TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID não configurados.")
         return False
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    payload = {
+    payload = json.dumps({
         "chat_id": TELEGRAM_CHAT_ID,
         "text": texto,
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
-    }
-    resp = requests.post(url, json=payload, timeout=20)
-    resp.raise_for_status()
+    }).encode("utf-8")
+    req = Request(
+        url,
+        data=payload,
+        headers={"Content-Type": "application/json; charset=utf-8"},
+        method="POST",
+    )
+    with urlopen(req, timeout=20) as resp:
+        if resp.status < 200 or resp.status >= 300:
+            raise RuntimeError(f"Falha no Telegram: HTTP {resp.status}")
     return True
 
 
