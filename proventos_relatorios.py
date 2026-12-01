@@ -34,6 +34,28 @@ ATIVOS_NOTICIAS = [
     "POMO4",
 ]
 
+NOMES_BUSCA = {
+    "CXSE3": '("CXSE3" OR "Caixa Seguridade")',
+    "ITSA4": '("ITSA4" OR "Itaúsa" OR "Itausa")',
+    "KLBN4": '("KLBN4" OR "Klabin")',
+    "JHSF3": '("JHSF3" OR "JHSF")',
+    "COIN11": '("COIN11" OR "Coin")',
+    "BBAS3": '("BBAS3" OR "Banco do Brasil")',
+    "CMIG4": '("CMIG4" OR "Cemig")',
+    "POMO4": '("POMO4" OR "Marcopolo")',
+    "GGRC11": '("GGRC11" OR "GGR Covepi")',
+    "BTCI11": '("BTCI11" OR "BTG Pactual Crédito Imobiliário")',
+    "SNAG11": '("SNAG11" OR "Suno Agro")',
+    "SNFZ11": '("SNFZ11" OR "Suno Fazendas")',
+    "SNEL11": '("SNEL11" OR "Suno Energia")',
+    "ALZR11": '("ALZR11" OR "Alianza Trust Renda Imobiliária")',
+    "HGBS11": '("HGBS11" OR "Hedge Brasil Shopping")',
+    "KNSC11": '("KNSC11" OR "Kinea Securities")',
+    "MXRF11": '("MXRF11" OR "Maxi Renda")',
+    "GARE11": '("GARE11" OR "Guardian Real Estate")',
+    "PORD11": '("PORD11" OR "Pátria Renda Urbana" OR "Patria Renda Urbana")',
+}
+
 
 def carregar_estado():
     if os.path.exists(ARQUIVO_ESTADO):
@@ -52,7 +74,7 @@ def carregar_estado():
 
 def salvar_estado(dados):
     dados["alertas_lote_enviados"] = dados["alertas_lote_enviados"][-200:]
-    dados["noticias_enviadas"] = dados["noticias_enviadas"][-500:]
+    dados["noticias_enviadas"] = dados["noticias_enviadas"][-1000:]
     with open(ARQUIVO_ESTADO, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=2)
 
@@ -132,12 +154,14 @@ def montar_mensagem_lote(hoje, itens):
     return "\n".join(linhas)
 
 
-def buscar_noticias_recentes(ativo, horas=72):
+def buscar_noticias_recentes(ativo, horas=24):
+    alvo = NOMES_BUSCA.get(ativo, f'"{ativo}"')
     query = quote(
-        f'"{ativo}" ("fato relevante" OR "fatos relevantes" OR "aviso aos acionistas" '
-        f'OR "aviso ao mercado" OR dividendo OR dividendos OR JCP OR provento '
-        f'OR proventos OR rendimento OR rendimentos OR "data com" OR "data-com" '
-        f'OR comunicado OR distribuição)'
+        f'{alvo} ("fato relevante" OR "fatos relevantes" OR "aviso aos acionistas" '
+        f'OR "aviso ao mercado" OR "relatório gerencial" OR "relatório mensal" '
+        f'OR "informe mensal" OR relatório OR resultado OR dividendo OR dividendos '
+        f'OR JCP OR provento OR proventos OR rendimento OR rendimentos '
+        f'OR "data com" OR "data-com" OR comunicado OR distribuição)'
     )
     url = f"https://news.google.com/rss/search?q={query}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
     req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -147,12 +171,17 @@ def buscar_noticias_recentes(ativo, horas=72):
     root = ET.fromstring(xml_data)
     limite = datetime.now(timezone.utc) - timedelta(hours=horas)
     achados = []
+    titulos_vistos = set()
 
     for item in root.findall(".//item"):
         titulo = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
         pub_date_raw = (item.findtext("pubDate") or "").strip()
         if not titulo or not link:
+            continue
+
+        titulo_norm = titulo.lower()
+        if titulo_norm in titulos_vistos:
             continue
 
         if pub_date_raw:
@@ -165,6 +194,7 @@ def buscar_noticias_recentes(ativo, horas=72):
             except ValueError:
                 pass
 
+        titulos_vistos.add(titulo_norm)
         achados.append((titulo, link))
     return achados
 
@@ -220,7 +250,7 @@ def main():
             print(f"Erro ao buscar notícias de {ativo}: {erro}")
             continue
 
-        for titulo, link in noticias[:5]:
+        for titulo, link in noticias[:10]:
             chave_noticia = f"{ativo}|{titulo}"
             if chave_noticia in estado["noticias_enviadas"]:
                 continue
@@ -233,4 +263,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-                      
+    
