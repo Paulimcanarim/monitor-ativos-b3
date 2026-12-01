@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -34,27 +36,48 @@ ATIVOS_NOTICIAS = [
     "POMO4",
 ]
 
-NOMES_BUSCA = {
-    "CXSE3": '("CXSE3" OR "Caixa Seguridade")',
-    "ITSA4": '("ITSA4" OR "Itaúsa" OR "Itausa")',
-    "KLBN4": '("KLBN4" OR "Klabin")',
-    "JHSF3": '("JHSF3" OR "JHSF")',
-    "COIN11": '("COIN11" OR "Coin")',
-    "BBAS3": '("BBAS3" OR "Banco do Brasil")',
-    "CMIG4": '("CMIG4" OR "Cemig")',
-    "POMO4": '("POMO4" OR "Marcopolo")',
-    "GGRC11": '("GGRC11" OR "GGR Covepi")',
-    "BTCI11": '("BTCI11" OR "BTG Pactual Crédito Imobiliário")',
-    "SNAG11": '("SNAG11" OR "Suno Agro")',
-    "SNFZ11": '("SNFZ11" OR "Suno Fazendas")',
-    "SNEL11": '("SNEL11" OR "Suno Energia")',
-    "ALZR11": '("ALZR11" OR "Alianza Trust Renda Imobiliária")',
-    "HGBS11": '("HGBS11" OR "Hedge Brasil Shopping")',
-    "KNSC11": '("KNSC11" OR "Kinea Securities")',
-    "MXRF11": '("MXRF11" OR "Maxi Renda")',
-    "GARE11": '("GARE11" OR "Guardian Real Estate")',
-    "PORD11": '("PORD11" OR "Pátria Renda Urbana" OR "Patria Renda Urbana")',
+TERMOS_TITULO = {
+    "CXSE3": ["CXSE3", "Caixa Seguridade"],
+    "ITSA4": ["ITSA4", "Itaúsa", "Itausa"],
+    "KLBN4": ["KLBN4", "Klabin"],
+    "JHSF3": ["JHSF3", "JHSF"],
+    "COIN11": ["COIN11", "Coin"],
+    "BBAS3": ["BBAS3", "Banco do Brasil"],
+    "CMIG4": ["CMIG4", "Cemig"],
+    "POMO4": ["POMO4", "Marcopolo"],
+    "GGRC11": ["GGRC11", "GGR Covepi"],
+    "BTCI11": ["BTCI11", "BTG Pactual Crédito Imobiliário"],
+    "SNAG11": ["SNAG11", "Suno Agro"],
+    "SNFZ11": ["SNFZ11", "Suno Fazendas"],
+    "SNEL11": ["SNEL11", "Suno Energia"],
+    "ALZR11": ["ALZR11", "Alianza Trust"],
+    "HGBS11": ["HGBS11", "Hedge Brasil Shopping", "Hedge Shopping"],
+    "KNSC11": ["KNSC11", "Kinea Securities"],
+    "MXRF11": ["MXRF11", "Maxi Renda"],
+    "GARE11": ["GARE11", "Guardian Real Estate", "FII Guardian"],
+    "PORD11": ["PORD11", "Pátria Renda Urbana", "Patria Renda Urbana"],
 }
+
+
+def normalizar_texto(texto):
+    texto = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+
+
+def titulo_corresponde_ao_ativo(ativo, titulo):
+    titulo_norm = normalizar_texto(titulo)
+    termos = TERMOS_TITULO.get(ativo, [ativo])
+    for termo in termos:
+        termo_norm = normalizar_texto(termo)
+        if re.search(rf"\b{re.escape(termo_norm)}\b", titulo_norm):
+            return True
+    return False
+
+
+def montar_query_intitle(ativo):
+    termos = TERMOS_TITULO.get(ativo, [ativo])
+    partes = [f'intitle:"{t}"' for t in termos]
+    return "(" + " OR ".join(partes) + ")"
 
 
 def carregar_estado():
@@ -155,7 +178,7 @@ def montar_mensagem_lote(hoje, itens):
 
 
 def buscar_noticias_recentes(ativo, horas=24):
-    alvo = NOMES_BUSCA.get(ativo, f'"{ativo}"')
+    alvo = montar_query_intitle(ativo)
     query = quote(
         f'{alvo} ("fato relevante" OR "fatos relevantes" OR "aviso aos acionistas" '
         f'OR "aviso ao mercado" OR "relatório gerencial" OR "relatório mensal" '
@@ -178,6 +201,9 @@ def buscar_noticias_recentes(ativo, horas=24):
         link = (item.findtext("link") or "").strip()
         pub_date_raw = (item.findtext("pubDate") or "").strip()
         if not titulo or not link:
+            continue
+
+        if not titulo_corresponde_ao_ativo(ativo, titulo):
             continue
 
         titulo_norm = titulo.lower()
