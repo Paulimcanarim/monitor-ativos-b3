@@ -7,11 +7,8 @@ import pytz
 import requests
 import yfinance as yf
 
-# Credenciais do Telegram (puxadas do cofre seguro do GitHub)
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
-
-# Arquivo para salvar o estado dos alertas e controle diário
 STATE_FILE = "ultimo_preco.json"
 
 TARGETS = {
@@ -223,7 +220,6 @@ if __name__ == "__main__":
     agora_br = datetime.now(fuso_br)
     hoje_str = agora_br.strftime("%Y-%m-%d")
 
-    # Horário de Brasília: Das 10:00 às 18:59
     if 10 <= agora_br.hour < 19:
         estado = carregar_estado()
         if estado.get("data_abertura") != hoje_str:
@@ -233,10 +229,10 @@ if __name__ == "__main__":
 
         check_prices()
 
-    # Horário de Brasília: Das 19:00 às 19:29 (com trava para não repetir no mesmo dia)
     elif agora_br.hour == 19 and 0 <= agora_br.minute < 30:
         estado = carregar_estado()
         if estado.get("data_fechamento") != hoje_str:
             if enviar_resumo_fechamento():
                 estado["data_fechamento"] = hoje_str
                 salvar_estado(estado)
+                    
