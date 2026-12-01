@@ -1,6 +1,19 @@
 {
-  "alertas_lote_enviados": [],
+  "alertas_lote_enviados": [
+    "2026-11-30|GGRC11:2026-12-02:2"
+  ],
   "noticias_enviadas": [
-    "BBDC4|Bradesco (BBDC4) e Rumo (RAIL3): veja quem paga dividendos na semana - Suno - Investimentos Inteligentes"
+    "BBDC4|Bradesco (BBDC4) e Rumo (RAIL3): veja quem paga dividendos na semana - Suno - Investimentos Inteligentes",
+    "CXSE3|Caixa Seguridade (CXSE3) lucra R$ 1,1 bilhão e anuncia dividendos - Nord Investimentos",
+    "CXSE3|Por que a Caixa Seguridade (CXSE3) segue pagando dividendos em meio à tempestade? 'Não precisamos reter lucro para cobrir questões pontuais', diz CEO - Money Times",
+    "SNEL11|SNEL11 projeta dividendos até março de 2027; veja valor - Fiis",
+    "SNEL11|Verão com dividendos: fundo imobiliário projeta pagamentos até março de 2027; saiba valor por cota - Seu Dinheiro",
+    "SNEL11|SNEL11 registra geração recorde de energia e mantém dividendos pelo 29º mês consecutivo - Fiis",
+    "MXRF11|FII MXRF11 confirma novo pagamento de dividendo para dezembro; confira valor e data - InfoMoney",
+    "MXRF11|MXRF11 anuncia novo pagamento de dividendos; veja quanto o FII vai pagar - Fiis",
+    "MXRF11|MXRF11 dividendos: Fundo e outros 176 FIIs anunciam rendimentos hoje (30/11) - FiiBrasil",
+    "MXRF11|MXRF11, VISC11, HGLG11, HGRU11: FIIs divulgam dividendos nesta segunda (30); confira - Fiis",
+    "GARE11|GARE11: dividendos maiores em 2027? O movimento milionário que pode mudar o futuro do fundo - O Petróleo",
+    "GARE11|GARE11 negocia R$ 791,7 milhões em imóveis e abre caminho para dividendos maiores em 2027 - O Petróleo"
   ]
 }
