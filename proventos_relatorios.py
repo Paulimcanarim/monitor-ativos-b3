@@ -1,292 +1,221 @@
-import json
 import os
 import re
-import unicodedata
-import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
-from urllib.request import Request, urlopen
+import json
+import html
+import urllib.parse
+import urllib.request
+from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
+import xml.etree.ElementTree as ET
 
-FUSO_BR = ZoneInfo("America/Sao_Paulo")
-ARQUIVO_ESTADO = "ultimo_provento.json"
+TZ = ZoneInfo("America/Sao_Paulo")
 
-FIIS_AGENDA = {
-    "GGRC11": {"dia_base": 2},
-    "BTCI11": {"dia_base": 15},
-    "SNAG11": {"dia_base": 15},
-    "SNFZ11": {"dia_base": 15},
-    "SNEL11": {"dia_base": 15},
-    "ALZR11": {"dia_base": 20},
-    "HGBS11": {"dia_base": 30},
-    "KNSC11": {"dia_base": 30},
-    "MXRF11": {"dia_base": 30},
-    "GARE11": {"dia_base": 30},
-    "PORD11": {"dia_base": 30},
-}
-
-ATIVOS_NOTICIAS = [
-    "CXSE3",
-    "ITSA4",
-    "KLBN4",
-    "JHSF3",
-    "COIN11",
-    "BBAS3",
-    "CMIG4",
-    "POMO4",
+ATIVOS = [
+    "CXSE3", "ITSA4", "KLBN4", "JHSF3", "COIN11", "BBAS3", "CMIG4", "POMO4",
+    "GGRC11", "BTCI11", "SNAG11", "SNFZ11", "SNEL11", "ALZR11", "HGBS11",
+    "KNSC11", "MXRF11", "GARE11", "PORD11"
 ]
 
-TERMOS_TITULO = {
-    "CXSE3": ["CXSE3", "Caixa Seguridade"],
-    "ITSA4": ["ITSA4", "Itaúsa", "Itausa"],
-    "KLBN4": ["KLBN4", "Klabin"],
-    "JHSF3": ["JHSF3", "JHSF"],
-    "COIN11": ["COIN11", "Coin"],
-    "BBAS3": ["BBAS3", "Banco do Brasil"],
-    "CMIG4": ["CMIG4", "Cemig"],
-    "POMO4": ["POMO4", "Marcopolo"],
-    "GGRC11": ["GGRC11", "GGR Covepi"],
-    "BTCI11": ["BTCI11", "BTG Pactual Crédito Imobiliário"],
-    "SNAG11": ["SNAG11", "Suno Agro"],
-    "SNFZ11": ["SNFZ11", "Suno Fazendas"],
-    "SNEL11": ["SNEL11", "Suno Energia"],
-    "ALZR11": ["ALZR11", "Alianza Trust"],
-    "HGBS11": ["HGBS11", "Hedge Brasil Shopping", "Hedge Shopping"],
-    "KNSC11": ["KNSC11", "Kinea Securities"],
-    "MXRF11": ["MXRF11", "Maxi Renda"],
-    "GARE11": ["GARE11", "Guardian Real Estate", "FII Guardian"],
-    "PORD11": ["PORD11", "Pátria Renda Urbana", "Patria Renda Urbana"],
+HISTORICO_FILE = "avisos_enviados.json"
+
+FERIADOS_NACIONAIS = {
+    date(2026, 1, 1), date(2026, 2, 16), date(2026, 2, 17), date(2026, 4, 3),
+    date(2026, 4, 21), date(2026, 5, 1), date(2026, 6, 4), date(2026, 9, 7),
+    date(2026, 10, 12), date(2026, 11, 2), date(2026, 11, 15), date(2026, 11, 20),
+    date(2026, 12, 25),
+    date(2027, 1, 1), date(2027, 2, 8), date(2027, 2, 9), date(2027, 3, 26),
+    date(2027, 4, 21), date(2027, 5, 1), date(2027, 5, 27), date(2027, 9, 7),
+    date(2027, 10, 12), date(2027, 11, 2), date(2027, 11, 15), date(2027, 11, 20),
+    date(2027, 12, 25),
+}
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
 }
 
 
-def normalizar_texto(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
-
-
-def titulo_corresponde_ao_ativo(ativo, titulo):
-    titulo_norm = normalizar_texto(titulo)
-    termos = TERMOS_TITULO.get(ativo, [ativo])
-    for termo in termos:
-        termo_norm = normalizar_texto(termo)
-        if re.search(rf"\b{re.escape(termo_norm)}\b", titulo_norm):
-            return True
-    return False
-
-
-def montar_query_intitle(ativo):
-    termos = TERMOS_TITULO.get(ativo, [ativo])
-    partes = [f'intitle:"{t}"' for t in termos]
-    return "(" + " OR ".join(partes) + ")"
-
-
-def carregar_estado():
-    if os.path.exists(ARQUIVO_ESTADO):
+def carregar_historico() -> dict:
+    if os.path.exists(HISTORICO_FILE):
         try:
-            with open(ARQUIVO_ESTADO, "r", encoding="utf-8") as f:
-                dados = json.load(f)
+            with open(HISTORICO_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    data.setdefault("noticias", [])
+                    data.setdefault("datacoms", {})
+                    return data
         except Exception:
-            dados = {}
-    else:
-        dados = {}
-
-    dados.setdefault("alertas_lote_enviados", [])
-    dados.setdefault("noticias_enviadas", [])
-    return dados
+            pass
+    return {"noticias": [], "datacoms": {}}
 
 
-def salvar_estado(dados):
-    dados["alertas_lote_enviados"] = dados["alertas_lote_enviados"][-200:]
-    dados["noticias_enviadas"] = dados["noticias_enviadas"][-1000:]
-    with open(ARQUIVO_ESTADO, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=2)
+def salvar_historico(historico: dict) -> None:
+    historico["noticias"] = historico["noticias"][-300:]
+    with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
+        json.dump(historico, f, ensure_ascii=False, indent=2)
 
 
-def eh_dia_util(data_ref):
-    return data_ref.weekday() < 5
+def eh_dia_util(d: date) -> bool:
+    return d.weekday() < 5 and d not in FERIADOS_NACIONAIS
 
 
-def ajustar_dia_util_anterior(data_ref):
-    atual = data_ref
-    while not eh_dia_util(atual):
-        atual -= timedelta(days=1)
-    return atual
-
-
-def dias_uteis_entre(data_inicio, data_fim):
-    if data_fim <= data_inicio:
+def contar_dias_uteis(inicio: date, fim: date) -> int:
+    if fim <= inicio:
         return 0
     dias = 0
-    atual = data_inicio
-    while atual < data_fim:
-        atual += timedelta(days=1)
+    atual = inicio + timedelta(days=1)
+    while atual <= fim:
         if eh_dia_util(atual):
             dias += 1
+        atual += timedelta(days=1)
     return dias
 
 
-def data_com_ajustada(ano, mes, dia_base):
-    ultimo_dia = (
-        datetime(ano, mes + 1, 1).date() - timedelta(days=1)
-        if mes < 12
-        else datetime(ano, 12, 31).date()
-    )
-    dia = min(dia_base, ultimo_dia.day)
-    return ajustar_dia_util_anterior(datetime(ano, mes, dia).date())
+def baixar_html(url: str) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
 
 
-def obter_itens_em_janela(hoje):
-    itens = []
-    candidatos = []
+def buscar_data_com_status_invest(ticker: str, hoje: date) -> date | None:
+    tipo = "fundos-imobiliarios" if ticker.endswith("11") else "acoes"
+    url = f"https://statusinvest.com.br/{tipo}/{ticker.lower()}"
+    try:
+        raw = baixar_html(url)
+        texto = re.sub(r"<[^>]+>", " ", html.unescape(raw))
+        texto = re.sub(r"\s+", " ", texto)
 
-    for mes_offset in (0, 1):
-        ano = hoje.year + ((hoje.month - 1 + mes_offset) // 12)
-        mes = ((hoje.month - 1 + mes_offset) % 12) + 1
-        for ticker, cfg in FIIS_AGENDA.items():
-            d_com = data_com_ajustada(ano, mes, cfg["dia_base"])
-            candidatos.append((ticker, d_com))
-
-    vistos = set()
-    for ticker, d_com in candidatos:
-        chave = (ticker, d_com)
-        if chave in vistos:
-            continue
-        vistos.add(chave)
-        du = dias_uteis_entre(hoje, d_com)
-        if 1 <= du <= 4:
-            itens.append(
-                {
-                    "ticker": ticker,
-                    "data_com": d_com,
-                    "dias_restantes": du,
-                }
-            )
-
-    itens.sort(key=lambda x: (x["dias_restantes"], x["ticker"]))
-    return itens
-
-
-def montar_mensagem_lote(hoje, itens):
-    linhas = [f"<b>Janela Data-Com ({hoje.strftime('%d/%m/%Y')})</b>"]
-    for item in itens:
-        du = item["dias_restantes"]
-        rotulo = "1 dia útil" if du == 1 else f"{du} dias úteis"
-        linhas.append(
-            f"• <b>{item['ticker']}</b> — Data-Com: {item['data_com'].strftime('%d/%m/%Y')} ({rotulo})"
-        )
-    return "\n".join(linhas)
-
-
-def buscar_noticias_recentes(ativo, horas=24):
-    alvo = montar_query_intitle(ativo)
-    query = quote(
-        f'{alvo} ("fato relevante" OR "fatos relevantes" OR "aviso aos acionistas" '
-        f'OR "aviso ao mercado" OR "relatório gerencial" OR "relatório mensal" '
-        f'OR "informe mensal" OR relatório OR resultado OR dividendo OR dividendos '
-        f'OR JCP OR provento OR proventos OR rendimento OR rendimentos '
-        f'OR "data com" OR "data-com" OR comunicado OR distribuição)'
-    )
-    url = f"https://news.google.com/rss/search?q={query}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
-    req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urlopen(req, timeout=15) as resp:
-        xml_data = resp.read()
-
-    root = ET.fromstring(xml_data)
-    limite = datetime.now(timezone.utc) - timedelta(hours=horas)
-    achados = []
-    titulos_vistos = set()
-
-    for item in root.findall(".//item"):
-        titulo = (item.findtext("title") or "").strip()
-        link = (item.findtext("link") or "").strip()
-        pub_date_raw = (item.findtext("pubDate") or "").strip()
-        if not titulo or not link:
-            continue
-
-        if not titulo_corresponde_ao_ativo(ativo, titulo):
-            continue
-
-        titulo_norm = titulo.lower()
-        if titulo_norm in titulos_vistos:
-            continue
-
-        if pub_date_raw:
+        datas_encontradas = []
+        for match in re.finditer(r"data\s*com[^0-9]{0,40}(\d{2}/\d{2}/\d{4})", texto, re.IGNORECASE):
             try:
-                pub_dt = datetime.strptime(
-                    pub_date_raw, "%a, %d %b %Y %H:%M:%S %Z"
-                ).replace(tzinfo=timezone.utc)
-                if pub_dt < limite:
-                    continue
+                dt = datetime.strptime(match.group(1), "%d/%m/%Y").date()
+                if dt >= hoje:
+                    datas_encontradas.append(dt)
             except ValueError:
-                pass
+                continue
 
-        titulos_vistos.add(titulo_norm)
-        achados.append((titulo, link))
+        if not datas_encontradas:
+            return None
+        return min(datas_encontradas)
+    except Exception as e:
+        print(f"  [Aviso Data-Com {ticker}]: {e}")
+        return None
+
+
+def verificar_contagem_4321(ativos: list[str], hoje: date, historico: dict) -> list[str]:
+    alertas = []
+    for ticker in ativos:
+        data_com = buscar_data_com_status_invest(ticker, hoje)
+        if not data_com:
+            print(f"{ticker} [4-3-2-1]: sem Data-Com futura encontrada")
+            continue
+
+        dias_uteis = contar_dias_uteis(hoje, data_com)
+        print(f"{ticker} [4-3-2-1]: Data-Com {data_com.strftime('%d/%m/%Y')} ({dias_uteis} dia(s) útil(eis))")
+
+        if dias_uteis in (4, 3, 2, 1):
+            chave_alerta = f"{ticker}:{data_com.isoformat()}:{hoje.isoformat()}"
+            if chave_alerta not in historico["datacoms"]:
+                alertas.append(
+                    f"• *{ticker}* — faltam *{dias_uteis} dia(s) útil(eis)* p/ Data-Com (*{data_com.strftime('%d/%m/%Y')}*)"
+                )
+                historico["datacoms"][chave_alerta] = True
+    return alertas
+
+
+def buscar_noticias_rss(ativos: list[str], historico: dict) -> list[str]:
+    achados = []
+    vistos = set(historico["noticias"])
+
+    for ticker in ativos:
+        query = f'"{ticker}" (dividendo OR provento OR "fato relevante" OR "comunicado ao mercado" OR relatório)'
+        url = (
+            "https://news.google.com/rss/search?q="
+            + urllib.parse.quote(query)
+            + "&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+        )
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                xml_data = resp.read()
+
+            root = ET.fromstring(xml_data)
+            itens = root.findall("./channel/item")
+            novos_ticker = 0
+
+            for item in itens[:5]:
+                titulo = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                identificador = link or titulo
+                if not identificador or identificador in vistos:
+                    continue
+
+                vistos.add(identificador)
+                historico["noticias"].append(identificador)
+                novos_ticker += 1
+                achados.append(f"• *{ticker}*: {titulo}\n  {link}")
+
+            print(f"{ticker}: {novos_ticker} item(ns) novo(s) encontrado(s)")
+        except Exception as e:
+            print(f"{ticker}: erro no RSS ({e})")
+
     return achados
 
 
-def enviar_telegram(texto):
+def enviar_telegram(texto: str) -> bool:
     token = os.environ.get("TELEGRAM_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        print("TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID ausente.")
+        print("TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID não configurados.")
         return False
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = json.dumps(
-        {
-            "chat_id": chat_id,
-            "text": texto,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        }
-    ).encode("utf-8")
+    payload = json.dumps({
+        "chat_id": chat_id,
+        "text": texto,
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": False,
+    }).encode("utf-8")
 
-    req = Request(
+    req = urllib.request.Request(
         url,
         data=payload,
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         return resp.status == 200
 
 
-def main():
-    hoje = datetime.now(FUSO_BR).date()
-    estado = carregar_estado()
+def main() -> None:
+    agora = datetime.now(TZ)
+    hoje = agora.date()
+    historico = carregar_historico()
 
-    itens_lote = obter_itens_em_janela(hoje)
-    if itens_lote:
-        chave_lote = f"{hoje.isoformat()}|" + ",".join(
-            f"{i['ticker']}:{i['data_com'].isoformat()}:{i['dias_restantes']}"
-            for i in itens_lote
-        )
-        if chave_lote not in estado["alertas_lote_enviados"]:
-            msg_lote = montar_mensagem_lote(hoje, itens_lote)
-            if enviar_telegram(msg_lote):
-                estado["alertas_lote_enviados"].append(chave_lote)
+    alertas_4321 = verificar_contagem_4321(ATIVOS, hoje, historico)
+    noticias = buscar_noticias_rss(ATIVOS, historico)
 
-    todos_ativos = list(dict.fromkeys(ATIVOS_NOTICIAS + list(FIIS_AGENDA.keys())))
-    for ativo in todos_ativos:
-        try:
-            noticias = buscar_noticias_recentes(ativo)
-            print(f"{ativo}: {len(noticias)} item(ns) encontrado(s)")
-        except Exception as erro:
-            print(f"Erro ao buscar notícias de {ativo}: {erro}")
-            continue
+    blocos = []
+    if alertas_4321:
+        blocos.append("⏳ *CONTAGEM REGRESSIVA DATA-COM (4-3-2-1)*\n" + "\n".join(alertas_4321))
+    if noticias:
+        blocos.append("📰 *PROVENTOS, FATOS E RELATÓRIOS*\n" + "\n".join(noticias))
 
-        for titulo, link in noticias[:10]:
-            chave_noticia = f"{ativo}|{titulo}"
-            if chave_noticia in estado["noticias_enviadas"]:
-                continue
-            msg = f"<b>{ativo}</b>\n{titulo}\n{link}"
-            if enviar_telegram(msg):
-                estado["noticias_enviadas"].append(chave_noticia)
+    if blocos:
+        mensagem = f"📊 *RADAR B3 — {agora.strftime('%d/%m/%Y %H:%M')}*\n\n" + "\n\n".join(blocos)
+        if len(mensagem) > 4000:
+            mensagem = mensagem[:3980] + "\n..."
+        enviou = enviar_telegram(mensagem)
+        print(f"Mensagem enviada ao Telegram: {enviou}")
+    else:
+        print("Nenhum alerta 4-3-2-1 ou notícia nova para enviar.")
 
-    salvar_estado(estado)
+    salvar_historico(historico)
 
 
 if __name__ == "__main__":
     main()
-    
