@@ -11,9 +11,9 @@ import xml.etree.ElementTree as ET
 TZ = ZoneInfo("America/Sao_Paulo")
 
 ATIVOS = [
-    "CXSE3", "ITSA4", "KLBN4", "JHSF3", "COIN11", "BBAS3", "CMIG4", "POMO4",
-    "GGRC11", "BTCI11", "SNAG11", "SNFZ11", "SNEL11", "ALZR11", "HGBS11",
-    "KNSC11", "MXRF11", "GARE11", "PORD11"
+    "KLBN4", "ITSA4", "BBAS3", "CXSE3", "BBDC4", "CMIG4", "SAPR4", "POMO4",
+    "BBSE3", "TAEE4", "JHSF3", "COIN11", "GGRC11", "BTCI11", "SNAG11",
+    "SNFZ11", "SNEL11", "ALZR11", "HGBS11", "KNSC11", "MXRF11", "GARE11", "PORD11"
 ]
 
 HISTORICO_FILE = "avisos_enviados.json"
@@ -81,35 +81,42 @@ def baixar_html(url: str) -> str:
         return resp.read().decode("utf-8", errors="ignore")
 
 
-def buscar_data_com_status_invest(ticker: str, hoje: date) -> date | None:
-    tipo = "fundos-imobiliarios" if ticker.endswith("11") else "acoes"
-    url = f"https://statusinvest.com.br/{tipo}/{ticker.lower()}"
-    try:
-        raw = baixar_html(url)
-        texto = re.sub(r"<[^>]+>", " ", html.unescape(raw))
-        texto = re.sub(r"\s+", " ", texto)
+def extrair_datas_futuras(texto: str, hoje: date) -> list[date]:
+    encontradas = []
+    for match in re.finditer(r"data\s*com[^0-9]{0,50}(\d{2}/\d{2}/\d{4})", texto, re.IGNORECASE):
+        try:
+            dt = datetime.strptime(match.group(1), "%d/%m/%Y").date()
+            if dt >= hoje:
+                encontradas.append(dt)
+        except ValueError:
+            continue
+    return encontradas
 
-        datas_encontradas = []
-        for match in re.finditer(r"data\s*com[^0-9]{0,40}(\d{2}/\d{2}/\d{4})", texto, re.IGNORECASE):
-            try:
-                dt = datetime.strptime(match.group(1), "%d/%m/%Y").date()
-                if dt >= hoje:
-                    datas_encontradas.append(dt)
-            except ValueError:
-                continue
 
-        if not datas_encontradas:
-            return None
-        return min(datas_encontradas)
-    except Exception as e:
-        print(f"  [Aviso Data-Com {ticker}]: {e}")
-        return None
+def buscar_data_com(ticker: str, hoje: date) -> date | None:
+    tipo_si = "fundos-imobiliarios" if ticker.endswith("11") else "acoes"
+    tipo_i10 = "fiis" if ticker.endswith("11") else "acoes"
+    urls = [
+        f"https://statusinvest.com.br/{tipo_si}/{ticker.lower()}",
+        f"https://investidor10.com.br/{tipo_i10}/{ticker.lower()}/",
+    ]
+    for url in urls:
+        try:
+            raw = baixar_html(url)
+            texto = re.sub(r"<[^>]+>", " ", html.unescape(raw))
+            texto = re.sub(r"\s+", " ", texto)
+            datas = extrair_datas_futuras(texto, hoje)
+            if datas:
+                return min(datas)
+        except Exception as e:
+            print(f"  [Aviso Data-Com {ticker} em {url}]: {e}")
+    return None
 
 
 def verificar_contagem_4321(ativos: list[str], hoje: date, historico: dict) -> list[str]:
     alertas = []
     for ticker in ativos:
-        data_com = buscar_data_com_status_invest(ticker, hoje)
+        data_com = buscar_data_com(ticker, hoje)
         if not data_com:
             print(f"{ticker} [4-3-2-1]: sem Data-Com futura encontrada")
             continue
@@ -219,3 +226,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+                                 
