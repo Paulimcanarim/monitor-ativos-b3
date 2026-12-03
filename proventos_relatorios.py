@@ -3,11 +3,13 @@ import json
 import calendar
 import urllib.parse
 import urllib.request
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
 TZ = ZoneInfo("America/Sao_Paulo")
+DIAS_MAX_NOTICIA = 7
 
 ACOES = [
     "KLBN4", "ITSA4", "BBAS3", "CXSE3", "BBDC4",
@@ -21,7 +23,6 @@ FIIS = [
 
 ATIVOS = ACOES + FIIS
 
-# Regra padrão de Data-Com dos FIIs:
 # -1 = último dia útil do mês | número positivo = N-ésimo dia útil do mês
 REGRA_DATACOM_FIIS = {
     "MXRF11": -1,
@@ -38,7 +39,6 @@ REGRA_DATACOM_FIIS = {
     "COIN11": -1,
 }
 
-# Datas-Com anunciadas manualmente para ações (formato "TICKER": "YYYY-MM-DD")
 DATACOM_ACOES_MANUAIS = {}
 
 HISTORICO_FILE = "avisos_enviados.json"
@@ -149,9 +149,22 @@ def verificar_contagem_4321(hoje: date, historico: dict) -> list[str]:
     return alertas
 
 
-def buscar_noticias_rss(historico: dict) -> list[str]:
+def noticia_dentro_do_prazo(pub_date_str: str, limite: datetime) -> bool:
+    if not pub_date_str:
+        return False
+    try:
+        dt = parsedate_to_datetime(pub_date_str)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(TZ) >= limite
+    except Exception:
+        return False
+
+
+def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
     achados = []
     vistos = set(historico["noticias"])
+    limite = agora - timedelta(days=DIAS_MAX_NOTICIA)
 
     for ticker in ATIVOS:
         if ticker in FIIS:
@@ -173,7 +186,11 @@ def buscar_noticias_rss(historico: dict) -> list[str]:
             itens = root.findall("./channel/item")
             novos_ticker = 0
 
-            for item in itens[:4]:
+            for item in itens[:5]:
+                pub_date_str = (item.findtext("pubDate") or "").strip()
+                if not noticia_dentro_do_prazo(pub_date_str, limite):
+                    continue
+
                 titulo = (item.findtext("title") or "").strip()
                 link = (item.findtext("link") or "").strip()
                 identificador = link or titulo
@@ -223,7 +240,7 @@ def main() -> None:
     historico = carregar_historico()
 
     alertas_4321 = verificar_contagem_4321(hoje, historico)
-    noticias = buscar_noticias_rss(historico)
+    noticias = buscar_noticias_rss(agora, historico)
 
     blocos = []
     if alertas_4321:
