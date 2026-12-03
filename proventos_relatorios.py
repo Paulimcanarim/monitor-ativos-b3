@@ -1,7 +1,6 @@
 import os
-import re
 import json
-import html
+import calendar
 import urllib.parse
 import urllib.request
 from datetime import datetime, date, timedelta
@@ -10,11 +9,37 @@ import xml.etree.ElementTree as ET
 
 TZ = ZoneInfo("America/Sao_Paulo")
 
-ATIVOS = [
-    "KLBN4", "ITSA4", "BBAS3", "CXSE3", "BBDC4", "CMIG4", "SAPR4", "POMO4",
-    "BBSE3", "TAEE4", "JHSF3", "COIN11", "GGRC11", "BTCI11", "SNAG11",
-    "SNFZ11", "SNEL11", "ALZR11", "HGBS11", "KNSC11", "MXRF11", "GARE11", "PORD11"
+ACOES = [
+    "KLBN4", "ITSA4", "BBAS3", "CXSE3", "BBDC4",
+    "CMIG4", "SAPR4", "POMO4", "BBSE3", "TAEE4", "JHSF3"
 ]
+
+FIIS = [
+    "COIN11", "GGRC11", "BTCI11", "SNAG11", "SNFZ11", "SNEL11",
+    "ALZR11", "HGBS11", "KNSC11", "MXRF11", "GARE11", "PORD11"
+]
+
+ATIVOS = ACOES + FIIS
+
+# Regra padrão de Data-Com dos FIIs:
+# -1 = último dia útil do mês | número positivo = N-ésimo dia útil do mês
+REGRA_DATACOM_FIIS = {
+    "MXRF11": -1,
+    "KNSC11": -1,
+    "BTCI11": -1,
+    "GARE11": -1,
+    "PORD11": -1,
+    "HGBS11": -1,
+    "SNAG11": 5,
+    "SNFZ11": 5,
+    "SNEL11": 5,
+    "GGRC11": 3,
+    "ALZR11": 12,
+    "COIN11": -1,
+}
+
+# Datas-Com anunciadas manualmente para ações (formato "TICKER": "YYYY-MM-DD")
+DATACOM_ACOES_MANUAIS = {}
 
 HISTORICO_FILE = "avisos_enviados.json"
 
@@ -30,12 +55,8 @@ FERIADOS_NACIONAIS = {
 }
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
-    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36",
+    "Accept-Language": "pt-BR,pt;q=0.9",
 }
 
 
@@ -54,7 +75,7 @@ def carregar_historico() -> dict:
 
 
 def salvar_historico(historico: dict) -> None:
-    historico["noticias"] = historico["noticias"][-300:]
+    historico["noticias"] = historico["noticias"][-400:]
     with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
         json.dump(historico, f, ensure_ascii=False, indent=2)
 
@@ -75,52 +96,45 @@ def contar_dias_uteis(inicio: date, fim: date) -> int:
     return dias
 
 
-def baixar_html(url: str) -> str:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+def dias_uteis_do_mes(ano: int, mes: int) -> list[date]:
+    ultimo_dia = calendar.monthrange(ano, mes)[1]
+    return [
+        date(ano, mes, dia)
+        for dia in range(1, ultimo_dia + 1)
+        if eh_dia_util(date(ano, mes, dia))
+    ]
 
 
-def extrair_datas_futuras(texto: str, hoje: date) -> list[date]:
-    encontradas = []
-    for match in re.finditer(r"data\s*com[^0-9]{0,50}(\d{2}/\d{2}/\d{4})", texto, re.IGNORECASE):
+def calcular_proxima_datacom_fii(regra: int, hoje: date) -> date:
+    ano, mes = hoje.year, hoje.month
+    for _ in range(3):
+        lista_du = dias_uteis_do_mes(ano, mes)
+        alvo = lista_du[-1] if regra == -1 else lista_du[min(regra - 1, len(lista_du) - 1)]
+        if alvo >= hoje:
+            return alvo
+        mes += 1
+        if mes > 12:
+            mes = 1
+            ano += 1
+    return hoje
+
+
+def verificar_contagem_4321(hoje: date, historico: dict) -> list[str]:
+    alertas = []
+    alvos = {}
+
+    for fii, regra in REGRA_DATACOM_FIIS.items():
+        alvos[fii] = calcular_proxima_datacom_fii(regra, hoje)
+
+    for acao, data_str in DATACOM_ACOES_MANUAIS.items():
         try:
-            dt = datetime.strptime(match.group(1), "%d/%m/%Y").date()
+            dt = date.fromisoformat(data_str)
             if dt >= hoje:
-                encontradas.append(dt)
+                alvos[acao] = dt
         except ValueError:
             continue
-    return encontradas
 
-
-def buscar_data_com(ticker: str, hoje: date) -> date | None:
-    tipo_si = "fundos-imobiliarios" if ticker.endswith("11") else "acoes"
-    tipo_i10 = "fiis" if ticker.endswith("11") else "acoes"
-    urls = [
-        f"https://statusinvest.com.br/{tipo_si}/{ticker.lower()}",
-        f"https://investidor10.com.br/{tipo_i10}/{ticker.lower()}/",
-    ]
-    for url in urls:
-        try:
-            raw = baixar_html(url)
-            texto = re.sub(r"<[^>]+>", " ", html.unescape(raw))
-            texto = re.sub(r"\s+", " ", texto)
-            datas = extrair_datas_futuras(texto, hoje)
-            if datas:
-                return min(datas)
-        except Exception as e:
-            print(f"  [Aviso Data-Com {ticker} em {url}]: {e}")
-    return None
-
-
-def verificar_contagem_4321(ativos: list[str], hoje: date, historico: dict) -> list[str]:
-    alertas = []
-    for ticker in ativos:
-        data_com = buscar_data_com(ticker, hoje)
-        if not data_com:
-            print(f"{ticker} [4-3-2-1]: sem Data-Com futura encontrada")
-            continue
-
+    for ticker, data_com in sorted(alvos.items()):
         dias_uteis = contar_dias_uteis(hoje, data_com)
         print(f"{ticker} [4-3-2-1]: Data-Com {data_com.strftime('%d/%m/%Y')} ({dias_uteis} dia(s) útil(eis))")
 
@@ -131,15 +145,20 @@ def verificar_contagem_4321(ativos: list[str], hoje: date, historico: dict) -> l
                     f"• *{ticker}* — faltam *{dias_uteis} dia(s) útil(eis)* p/ Data-Com (*{data_com.strftime('%d/%m/%Y')}*)"
                 )
                 historico["datacoms"][chave_alerta] = True
+
     return alertas
 
 
-def buscar_noticias_rss(ativos: list[str], historico: dict) -> list[str]:
+def buscar_noticias_rss(historico: dict) -> list[str]:
     achados = []
     vistos = set(historico["noticias"])
 
-    for ticker in ativos:
-        query = f'"{ticker}" (dividendo OR provento OR "fato relevante" OR "comunicado ao mercado" OR relatório)'
+    for ticker in ATIVOS:
+        if ticker in FIIS:
+            query = f'"{ticker}" (rendimento OR dividendo OR "relatório gerencial" OR "fato relevante" OR "informe mensal")'
+        else:
+            query = f'"{ticker}" (dividendo OR JCP OR provento OR "fato relevante" OR "comunicado ao mercado")'
+
         url = (
             "https://news.google.com/rss/search?q="
             + urllib.parse.quote(query)
@@ -154,7 +173,7 @@ def buscar_noticias_rss(ativos: list[str], historico: dict) -> list[str]:
             itens = root.findall("./channel/item")
             novos_ticker = 0
 
-            for item in itens[:5]:
+            for item in itens[:4]:
                 titulo = (item.findtext("title") or "").strip()
                 link = (item.findtext("link") or "").strip()
                 identificador = link or titulo
@@ -203,8 +222,8 @@ def main() -> None:
     hoje = agora.date()
     historico = carregar_historico()
 
-    alertas_4321 = verificar_contagem_4321(ATIVOS, hoje, historico)
-    noticias = buscar_noticias_rss(ATIVOS, historico)
+    alertas_4321 = verificar_contagem_4321(hoje, historico)
+    noticias = buscar_noticias_rss(historico)
 
     blocos = []
     if alertas_4321:
@@ -226,4 +245,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-                                 
