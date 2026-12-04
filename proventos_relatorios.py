@@ -1,6 +1,8 @@
 import os
+import re
 import json
 import calendar
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime, date, timedelta, timezone
@@ -60,6 +62,14 @@ HEADERS = {
 }
 
 
+def normalizar_titulo(titulo: str) -> str:
+    sem_veiculo = titulo.rsplit(" - ", 1)[0]
+    nfkd = unicodedata.normalize("NFKD", sem_veiculo)
+    sem_acento = "".join(c for c in nfkd if not unicodedata.combining(c))
+    limpo = re.sub(r"[^a-z0-9]+", " ", sem_acento.lower()).strip()
+    return limpo
+
+
 def carregar_historico() -> dict:
     if os.path.exists(HISTORICO_FILE):
         try:
@@ -67,15 +77,17 @@ def carregar_historico() -> dict:
                 data = json.load(f)
                 if isinstance(data, dict):
                     data.setdefault("noticias", [])
+                    data.setdefault("titulos", [])
                     data.setdefault("datacoms", {})
                     return data
         except Exception:
             pass
-    return {"noticias": [], "datacoms": {}}
+    return {"noticias": [], "titulos": [], "datacoms": {}}
 
 
 def salvar_historico(historico: dict) -> None:
     historico["noticias"] = historico["noticias"][-400:]
+    historico["titulos"] = historico["titulos"][-400:]
     with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
         json.dump(historico, f, ensure_ascii=False, indent=2)
 
@@ -163,7 +175,8 @@ def noticia_dentro_do_prazo(pub_date_str: str, limite: datetime) -> bool:
 
 def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
     achados = []
-    vistos = set(historico["noticias"])
+    links_vistos = set(historico["noticias"])
+    titulos_vistos = set(historico["titulos"])
     limite = agora - timedelta(days=DIAS_MAX_NOTICIA)
 
     for ticker in ATIVOS:
@@ -193,12 +206,19 @@ def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
 
                 titulo = (item.findtext("title") or "").strip()
                 link = (item.findtext("link") or "").strip()
-                identificador = link or titulo
-                if not identificador or identificador in vistos:
+                if not titulo:
                     continue
 
-                vistos.add(identificador)
-                historico["noticias"].append(identificador)
+                chave_titulo = f"{ticker}:{normalizar_titulo(titulo)}"
+                if chave_titulo in titulos_vistos or (link and link in links_vistos):
+                    continue
+
+                titulos_vistos.add(chave_titulo)
+                historico["titulos"].append(chave_titulo)
+                if link:
+                    links_vistos.add(link)
+                    historico["noticias"].append(link)
+
                 novos_ticker += 1
                 achados.append(f"• *{ticker}*: {titulo}\n  {link}")
 
@@ -262,3 +282,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
