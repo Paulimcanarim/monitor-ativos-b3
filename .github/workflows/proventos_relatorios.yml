@@ -2,38 +2,39 @@ name: Monitor Proventos e Relatorios
 
 on:
   schedule:
-    # 19h30 BRT (22:30 UTC) e 21h30 BRT (00:30 UTC do dia seguinte), seg a sex
-    - cron: "30 22 * * 1-5"
-    - cron: "30 0 * * 2-6"
+    # 20:30 Brasília (segunda a sexta)
+    - cron: '30 23 * * 1-5'
+    # 21:30 Brasília (terça a sábado em UTC, referente à noite de seg a sex)
+    - cron: '30 0 * * 2-6'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  rodar-proventos:
+  verificar-proventos:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositorio
+      - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Configurar Python
+      - name: Configurar ambiente Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.10'
 
-      - name: Executar monitoramento de proventos e relatorios
+      - name: Executar monitor de proventos e fatos relevantes
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python proventos_relatorios.py
-
-      - name: Salvar registro de avisos enviados
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ultimo_provento.json || true
-          if ! git diff --staged --quiet; then
-            git commit -m "Atualiza registro de proventos e comunicados"
-            git push
-          fi
+          python proventos_relatorios.py
+
+      - name: Salvar histórico de avisos enviados
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash || true
+          git add avisos_enviados.json
+          git diff --cached --quiet || git commit -m "Atualização automática de avisos enviados"
+          git push || true
