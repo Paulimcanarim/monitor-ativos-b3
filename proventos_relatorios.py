@@ -18,6 +18,20 @@ ACOES = [
     "CMIG4", "SAPR4", "POMO4", "BBSE3", "TAEE4", "JHSF3"
 ]
 
+NOMES_ACOES = {
+    "KLBN4": "Klabin",
+    "ITSA4": "Itaúsa",
+    "BBAS3": "Banco do Brasil",
+    "CXSE3": "Caixa Seguridade",
+    "BBDC4": "Bradesco",
+    "CMIG4": "Cemig",
+    "SAPR4": "Sanepar",
+    "POMO4": "Marcopolo",
+    "BBSE3": "BB Seguridade",
+    "TAEE4": "Taesa",
+    "JHSF3": "JHSF",
+}
+
 FIIS = [
     "COIN11", "GGRC11", "BTCI11", "SNAG11", "SNFZ11", "SNEL11",
     "ALZR11", "HGBS11", "KNSC11", "MXRF11", "GARE11", "PORD11"
@@ -183,7 +197,9 @@ def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
         if ticker in FIIS:
             query = f'"{ticker}" (rendimento OR dividendo OR "relatório gerencial" OR "fato relevante" OR "informe mensal")'
         else:
-            query = f'"{ticker}" (dividendo OR JCP OR provento OR "fato relevante" OR "comunicado ao mercado")'
+            nome = NOMES_ACOES.get(ticker, "")
+            termo_empresa = f'("{ticker}" OR "{nome}")' if nome else f'"{ticker}"'
+            query = f'{termo_empresa} (dividendo OR JCP OR provento OR "fato relevante" OR "comunicado ao mercado" OR "ata")'
 
         url = (
             "https://news.google.com/rss/search?q="
@@ -282,4 +298,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    
