@@ -1,13 +1,6 @@
 name: Monitor Proventos e Relatorios
 
 on:
-  schedule:
-    # 08:30 Brasília (antes do pregão - seg a sex)
-    - cron: '30 11 * * 1-5'
-    # 13:30 Brasília (durante o pregão - seg a sex)
-    - cron: '30 16 * * 1-5'
-    # 20:30 Brasília (pós-pregão - seg a sex)
-    - cron: '30 23 * * 1-5'
   workflow_dispatch:
 
 permissions:
