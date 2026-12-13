@@ -16,7 +16,7 @@ TARGETS = {
     "ITSA4.SA": {"limite_inferior": 12.90, "limite_superior": 15.00, "variacao_min_pct": 1.0},
     "BBAS3.SA": {"limite_inferior": 14.00, "limite_superior": 15.00, "variacao_min_pct": 1.0},
     "CXSE3.SA": {"limite_inferior": 20.00, "limite_superior": 22.00, "variacao_min_pct": 1.0},
-    "BBDC4.SA": {"limite_inferior": 14.00, "limite_superior": 15.00, "variacao_min_pct": 1.0},
+    "BBDC4.SA": {"limite_inferior": 13.00, "limite_superior": 14.00, "variacao_min_pct": 1.0},
     "CMIG4.SA": {"limite_inferior": 10.00, "limite_superior": 11.00, "variacao_min_pct": 1.0},
     "SAPR4.SA": {"limite_inferior": 5.90, "limite_superior": 6.50, "variacao_min_pct": 1.0},
     "POMO4.SA": {"limite_inferior": 3.50, "limite_superior": 4.00, "variacao_min_pct": 1.0},
