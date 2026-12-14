@@ -26,7 +26,8 @@
     "https://news.google.com/rss/articles/CBMimwFBVV95cUxQaWZnVTBQS0NkUnhQMzRGLVZuYm5JdFNaLWJpXzBxQ0FJRTF2SjY5d1ljRURselVJS2tvcEMtYVdpWWxCU0tHSGo0Q2pIS29RVS1VOTZ2VVlNNnBBVXBJMzhpLXJVVTlHbXo3WTBPWkxyd0JCRGw1YldIeEdoT2ZDYlhvMmg1SVpHU3JjaXNaVE5lVFRxdUpGV04yNA?oc=5",
     "https://news.google.com/rss/articles/CBMimAFBVV95cUxQaExycXF0am84VHBwa2JIWUc3MmpqNGdVV1I0MlBaRGJ6QmxlLXd1Mi1YUXEyNHk2RGFDazJRcXJpVzB4NTdsZ3VaQWZzSW1VUkR3amtVc0JycGZ6VnlqSHJpbW9lck1zczlWLVB1WjhVVG5mOTNZWEd1dUpzdHYxdE1tOG9kUy1ZdXhBbGNsWGlaYld1bWc4eA?oc=5",
     "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQ1hHNGhPMzFpR0lOX0Y5SXc0VGNLVEEyMmpUOUd5Vjg2SmttRkMwSFFSRWJTLVNaRkx1NnR3S3RObXZsWGJOWFRYRmY3ZXFVRnVGSUpqVGJWU2xEWHZzelVZbjBXcWM0MjBYRllqR2RfWU5CRmpGd01qS1dBcGprQW12U2tEbjk0WTZpYnZMcjd1VEUzRl9fSkpnUF9ZVDFfaW94VXhmX1FNUkhmTlM4bFZB?oc=5",
-    "https://news.google.com/rss/articles/CBMie0FVX3lxTE50WnE4VUhhNEhFNnliVEt5UmNZNjVYNm1aOVFST3BmR3pUQVhVd1dJdGp3WlgzTmY2V2ppemJpU2o5ZHA4aGw4MTlCeXNoOUd0dnhGZ21SWXY4U1Q5cFZKb21JeUI2ZVIxcERpMXJjVUdTWkxWQ1RSMmpJNA?oc=5"
+    "https://news.google.com/rss/articles/CBMie0FVX3lxTE50WnE4VUhhNEhFNnliVEt5UmNZNjVYNm1aOVFST3BmR3pUQVhVd1dJdGp3WlgzTmY2V2ppemJpU2o5ZHA4aGw4MTlCeXNoOUd0dnhGZ21SWXY4U1Q5cFZKb21JeUI2ZVIxcERpMXJjVUdTWkxWQ1RSMmpJNA?oc=5",
+    "https://news.google.com/rss/articles/CBMipAFBVV95cUxNZUEzMnQ0MUZRancwRWtwSzFKdk9HSXRCN2hVdXNVUmZSaGJjbERiNTNkM1puLTBMeTRXbzRJazh0N01ZcE01aEtWcU91R2JWQ2tMTVhUdWtTV0ZMSjZaSXIyc21QMXhGbUNPZ2JoOHJaQ2hSVTMySnlsLUp2bXhIcU9HZDNIZUZxR0VEOHlIZTJRX2o2LXRjZExkTWlkNnJja290Tg?oc=5"
   ],
   "titulos": [
     "BBDC4:bbdc4 banco bradesco resultados dividendos cotacao e indicadores",
@@ -55,13 +56,15 @@
     "JHSF3:dividendos da semana jhsf e rede d or pagam dia 9",
     "JHSF3:jhsf grendene rede d or pagam provento nesta quarta 9 veja",
     "CMIG4:fato relevante cemig cmig4 para onde vai o caixa da companhia ate",
-    "CMIG4:cemig pagara r 649 9 milhoes em juros sobre capital proprio aos acionistas"
+    "CMIG4:cemig pagara r 649 9 milhoes em juros sobre capital proprio aos acionistas",
+    "CMIG4:cemig aprova distribuicao de r 649 milhoes em jcp"
   ],
   "datacoms": {
     "SNAG11:2026-12-07:2026-12-05": true,
     "SNEL11:2026-12-07:2026-12-05": true,
     "SNFZ11:2026-12-07:2026-12-05": true,
     "ALZR11:2026-12-16:2026-12-10": true,
-    "ALZR11:2026-12-16:2026-12-11": true
+    "ALZR11:2026-12-16:2026-12-11": true,
+    "ALZR11:2026-12-16:2026-12-14": true
   }
 }
