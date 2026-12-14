@@ -22,7 +22,7 @@ TARGETS = {
     "POMO4.SA": {"limite_inferior": 3.00, "limite_superior": 4.30, "variacao_min_pct": 1.0},
     "BBSE3.SA": {"limite_inferior": 34.90, "limite_superior": 36.00, "variacao_min_pct": 1.0},
     "TAEE4.SA": {"limite_inferior": 12.90, "limite_superior": 15.00, "variacao_min_pct": 1.0},
-    "BTC-USD": {"limite_inferior": 65000.00, "limite_superior": 75000.00, "variacao_min_pct": 1.5},
+    "BTC-USD": {"limite_inferior": 50000.00, "limite_superior": 55000.00, "variacao_min_pct": 1.5},
     "USDBRL=X": {"limite_inferior": 5.50, "limite_superior": 6.00, "variacao_min_pct": 1.0},
 }
 
