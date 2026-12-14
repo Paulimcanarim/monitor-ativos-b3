@@ -1,5 +1,5 @@
 {
-  "data_abertura": "2026-12-11",
+  "data_abertura": "2026-12-14",
   "KLBN4.SA_inferior": 2.8399999141693115,
   "BBDC4.SA_inferior": 13.800000190734863,
   "SAPR4.SA_superior": 6.5,
@@ -13,5 +13,6 @@
   "BBDC4.SA_superior": 15.039999961853027,
   "CXSE3.SA_inferior": 18.559999465942383,
   "ITSA4.SA_inferior": 12.850000381469727,
-  "TAEE4.SA_inferior": 12.899999618530273
+  "TAEE4.SA_inferior": 12.899999618530273,
+  "CXSE3.SA_superior": 18.56999969482422
 }
