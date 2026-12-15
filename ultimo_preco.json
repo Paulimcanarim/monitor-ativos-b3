@@ -1,11 +1,11 @@
 {
-  "data_abertura": "2026-12-14",
-  "KLBN4.SA_inferior": 2.7799999713897705,
+  "data_abertura": "2026-12-15",
+  "KLBN4.SA_inferior": 2.75,
   "BBDC4.SA_inferior": 13.800000190734863,
   "SAPR4.SA_superior": 6.5,
   "POMO4.SA_inferior": 3.119999885559082,
   "BBSE3.SA_inferior": 35.15999984741211,
-  "BTC-USD_inferior": 47125.73046875,
+  "BTC-USD_inferior": 45834.94140625,
   "data_fechamento": "2026-12-14",
   "USDBRL=X_inferior": 5.757999897003174,
   "BBAS3.SA_superior": 15.25,
@@ -13,6 +13,6 @@
   "BBDC4.SA_superior": 15.039999961853027,
   "CXSE3.SA_inferior": 18.559999465942383,
   "ITSA4.SA_inferior": 12.850000381469727,
-  "TAEE4.SA_inferior": 12.760000228881836,
+  "TAEE4.SA_inferior": 12.899999618530273,
   "CXSE3.SA_superior": 18.56999969482422
 }
