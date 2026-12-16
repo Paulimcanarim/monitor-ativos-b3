@@ -12,7 +12,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 STATE_FILE = "ultimo_preco.json"
 
 TARGETS = {
-    "KLBN4.SA": {"limite_inferior": 2.90, "limite_superior": 3.00, "variacao_min_pct": 1.0},
+    "KLBN4.SA": {"limite_inferior": 2.71, "limite_superior": 3.00, "variacao_min_pct": 1.0},
     "ITSA4.SA": {"limite_inferior": 12.50, "limite_superior": 13.00, "variacao_min_pct": 1.0},
     "BBAS3.SA": {"limite_inferior": 13.00, "limite_superior": 15.90, "variacao_min_pct": 1.0},
     "CXSE3.SA": {"limite_inferior": 17.50, "limite_superior": 18.00, "variacao_min_pct": 1.0},
