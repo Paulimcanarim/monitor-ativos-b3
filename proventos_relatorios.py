@@ -95,18 +95,8 @@ def chave_evento_noticia(ticker: str, titulo: str) -> str:
         tipo = "fato"
 
     numeros = re.findall(r"\b\d+(?: \d+)?\b", base)
-    assinatura_num = "_".join(numeros[:3]) if numeros else "sem_num"
-    palavras = [
-        p for p in base.split()
-        if p not in {
-            "de", "da", "do", "em", "para", "por", "e", "a", "o", "os", "as",
-            "com", "veja", "quem", "tem", "direito", "datas", "valor", "acao",
-            "acoes", "novo", "nova", "aprova", "aprovou", "pagara", "paga",
-            "anuncia", "anunciou", "fii", "fundo", "imobiliario"
-        }
-    ]
-    resumo = "_".join(palavras[:5])
-    return f"{ticker}:{tipo}:{assinatura_num}:{resumo}"
+    assinatura_num = "_".join(numeros[:2]) if numeros else "sem_num"
+    return f"{ticker}:{tipo}:{assinatura_num}"
 
 
 def carregar_historico() -> dict:
