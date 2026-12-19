@@ -77,7 +77,9 @@
     "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOOU5NS29fbkx2S04yTWpmZXRJc3NQa0hWaFZUUTg3U1RleTMzRFBVdHowMnNnOVJzUlRjNnZtZThqNWhrQXRhZkxhU1U1TjRzVGhlRGFuX0xpWi1EVG80MDBNT0Myb2JfbkFKY2ZiMTdaUW5pZVZLREpLckRjdFhEU1pmSURoZk9jQmxGamh4YTFrNExLZm1fUzR3dS1vdTJxR004UTlvQzlCYUtPdGtqMXhwNWotWF8x?oc=5",
     "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQQW55VENlWHlsbXN1d1RLZFRvR093dTU3T1VqeEF2Y1hTNVRySVE2Nzg5VUJJbjZnYlZKOENsUFZyOUw3dTZ0QlBzV0k3Qjg4SS13aWhPWGh5OFpiNVQ0NE92Q2RMQnBpWWx5VFVub0UzaDBiOUU5bnB5ZTRmbGZqSzFNSHpXRlZDYTVYdTB1WWR5WmRUUWY2MktEZ0I5S3ZHMHBsY3FycTlzaV9MOWhXcWpXM3E3aTBNUlQxVjdkcW1BY1U?oc=5",
     "https://news.google.com/rss/articles/CBMieEFVX3lxTE9NVUpYcDhCWjlNVlg2bkdTNkU1NmxGRTdCTlRvcHhIaVY4M3lsZ1p2VmZ4RHNlYUlVT1hlUkZiZkduYi1YcURKcjNOZGxDWGpYQjI3cEZuUWVmbU5PWmk0N2xKNF9NUE9PeVlfeFRaSGZNQURFVFprWdIBfkFVX3lxTFBfTVgweExaaDRYZThQM0ZvVEVBdnpLN29fcERXMmdNY19jdlhjRTJTbUpOdTVILXFBS2dSclpkZWJfNlNsQ3FnenZTaEZXaUdibWFmdGlxWE5RNEpzd21GYmx1UkJDVWpFZHRHMXVOZ3prS0FzdjZmUTNFSW1PZw?oc=5",
-    "https://news.google.com/rss/articles/CBMimAFBVV95cUxPNkZYTm1ibE4zbmJwQW5JZEhpZ2ZleE1zNWFNa1VTS3puSHE0MlBIZmczSVVnUHd0cl9QOUhDOHVMMGp6Y1lPODJxaVpFWU1FOGQ4Q1NfSzhLaEt5bHk5MXJrLWtZRXppdkVkOENJbmxYY3I3S18xYmFwUzY5dkdPeWVzUm0teEVxRlZmMDFnSzFtQ0tFOWdtMA?oc=5"
+    "https://news.google.com/rss/articles/CBMimAFBVV95cUxPNkZYTm1ibE4zbmJwQW5JZEhpZ2ZleE1zNWFNa1VTS3puSHE0MlBIZmczSVVnUHd0cl9QOUhDOHVMMGp6Y1lPODJxaVpFWU1FOGQ4Q1NfSzhLaEt5bHk5MXJrLWtZRXppdkVkOENJbmxYY3I3S18xYmFwUzY5dkdPeWVzUm0teEVxRlZmMDFnSzFtQ0tFOWdtMA?oc=5",
+    "https://news.google.com/rss/articles/CBMigwFBVV95cUxQMGdLU3Z6TEVXaW9QaXdWRmlCMTluc3h4VDVpdDFhdk1zYjlyN3ZlczJ4UDE4Q042anVGRFQ2NDFYeTNaN3FJYk4wNTAxOWZKcTBLMGlxMEJaMlVNQmFQVDI3ZXE0eXFLanRJV25GTWh2RHFIQUNBODVvMi1oSnRHZDJpZw?oc=5",
+    "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbDRZbHNiZk8yMWozMFBMd1dmZ2JUOU9nSXAxZWxQWWZkcGh4M1RJRkVuYXphVVVCNEgwaW95cG45QzVqR3VBdVVudlJQUDBSTE9nSC1rdXFNdU9WUi1NblhXSnRnaGlFQ0FoZzR1bFhUWlpnNGt2TW9oTzlrN2t4Y19TcE4tQVpiT1FUVjR5aGZNUHg2bTI0VVJob0dqem9STUItS3FKTzJpdVMy?oc=5"
   ],
   "titulos": [
     "BBDC4:bbdc4 banco bradesco resultados dividendos cotacao e indicadores",
@@ -157,7 +159,9 @@
     "BBSE3:fato relevante bb seguridade bbse3 lucro do ano inteiro vira dividendo",
     "GGRC11:fato relevante ggrc11 renault renova locacao e amplia previsibilidade do fundo",
     "KNSC11:knsc11 soma tres meses de alta no lucro e mantem dividendo suno",
-    "KNSC11:knsc11 lucro sobe 6 5 e dividendo fica em r 0 08"
+    "KNSC11:knsc11 lucro sobe 6 5 e dividendo fica em r 0 08",
+    "BBDC4:jcp:3 9:bradesco_r_3_9_bi",
+    "BBDC4:jcp:3 9:bradesco_jcp_complementar_r_3"
   ],
   "datacoms": {
     "SNAG11:2026-12-07:2026-12-05": true,
