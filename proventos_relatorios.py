@@ -84,6 +84,31 @@ def normalizar_titulo(titulo: str) -> str:
     return limpo
 
 
+def chave_evento_noticia(ticker: str, titulo: str) -> str:
+    base = normalizar_titulo(titulo)
+    tipo = "outro"
+    if "jcp" in base or "juros sobre capital" in base:
+        tipo = "jcp"
+    elif "dividendo" in base or "provento" in base or "rendimento" in base:
+        tipo = "dividendo"
+    elif "fato relevante" in base or "comunicado" in base:
+        tipo = "fato"
+
+    numeros = re.findall(r"\b\d+(?: \d+)?\b", base)
+    assinatura_num = "_".join(numeros[:3]) if numeros else "sem_num"
+    palavras = [
+        p for p in base.split()
+        if p not in {
+            "de", "da", "do", "em", "para", "por", "e", "a", "o", "os", "as",
+            "com", "veja", "quem", "tem", "direito", "datas", "valor", "acao",
+            "acoes", "novo", "nova", "aprova", "aprovou", "pagara", "paga",
+            "anuncia", "anunciou", "fii", "fundo", "imobiliario"
+        }
+    ]
+    resumo = "_".join(palavras[:5])
+    return f"{ticker}:{tipo}:{assinatura_num}:{resumo}"
+
+
 def carregar_historico() -> dict:
     if os.path.exists(HISTORICO_FILE):
         try:
@@ -102,6 +127,9 @@ def carregar_historico() -> dict:
 def salvar_historico(historico: dict) -> None:
     historico["noticias"] = historico["noticias"][-400:]
     historico["titulos"] = historico["titulos"][-400:]
+    if len(historico["datacoms"]) > 500:
+        chaves = list(historico["datacoms"].keys())[-500:]
+        historico["datacoms"] = {k: historico["datacoms"][k] for k in chaves}
     with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
         json.dump(historico, f, ensure_ascii=False, indent=2)
 
@@ -225,7 +253,7 @@ def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
                 if not titulo:
                     continue
 
-                chave_titulo = f"{ticker}:{normalizar_titulo(titulo)}"
+                chave_titulo = chave_evento_noticia(ticker, titulo)
                 if chave_titulo in titulos_vistos or (link and link in links_vistos):
                     continue
 
