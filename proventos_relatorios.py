@@ -5,6 +5,7 @@ import calendar
 import unicodedata
 import urllib.parse
 import urllib.request
+import urllib.error
 from datetime import datetime, date, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
@@ -186,7 +187,7 @@ def verificar_contagem_4321(hoje: date, historico: dict) -> list[str]:
             chave_alerta = f"{ticker}:{data_com.isoformat()}:{hoje.isoformat()}"
             if chave_alerta not in historico["datacoms"]:
                 alertas.append(
-                    f"• *{ticker}* — faltam *{dias_uteis} dia(s) útil(eis)* p/ Data-Com (*{data_com.strftime('%d/%m/%Y')}*)"
+                    f"• {ticker} — faltam {dias_uteis} dia(s) útil(eis) p/ Data-Com ({data_com.strftime('%d/%m/%Y')})"
                 )
                 historico["datacoms"][chave_alerta] = True
 
@@ -254,7 +255,7 @@ def buscar_noticias_rss(agora: datetime, historico: dict) -> list[str]:
                     historico["noticias"].append(link)
 
                 novos_ticker += 1
-                achados.append(f"• *{ticker}*: {titulo}\n  {link}")
+                achados.append(f"• {ticker}: {titulo}\n  {link}")
 
             print(f"{ticker}: {novos_ticker} item(ns) novo(s) encontrado(s)")
         except Exception as e:
@@ -273,8 +274,7 @@ def enviar_telegram(texto: str) -> bool:
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = json.dumps({
         "chat_id": chat_id,
-        "text": texto,
-        "parse_mode": "Markdown",
+        "text": texto[:4000],
         "disable_web_page_preview": False,
     }).encode("utf-8")
 
@@ -284,8 +284,13 @@ def enviar_telegram(texto: str) -> bool:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return resp.status == 200
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError as e:
+        corpo = e.read().decode("utf-8", errors="replace")
+        print(f"Erro Telegram HTTP {e.code}: {corpo}")
+        return False
 
 
 def main() -> None:
@@ -298,12 +303,12 @@ def main() -> None:
 
     blocos = []
     if alertas_4321:
-        blocos.append("⏳ *CONTAGEM REGRESSIVA DATA-COM (4-3-2-1)*\n" + "\n".join(alertas_4321))
+        blocos.append("⏳ CONTAGEM REGRESSIVA DATA-COM (4-3-2-1)\n" + "\n".join(alertas_4321))
     if noticias:
-        blocos.append("📰 *PROVENTOS, FATOS E RELATÓRIOS*\n" + "\n".join(noticias))
+        blocos.append("📰 PROVENTOS, FATOS E RELATÓRIOS\n" + "\n".join(noticias))
 
     if blocos:
-        mensagem = f"📊 *RADAR B3 — {agora.strftime('%d/%m/%Y %H:%M')}*\n\n" + "\n\n".join(blocos)
+        mensagem = f"📊 RADAR B3 — {agora.strftime('%d/%m/%Y %H:%M')}\n\n" + "\n\n".join(blocos)
         if len(mensagem) > 4000:
             mensagem = mensagem[:3980] + "\n..."
         enviou = enviar_telegram(mensagem)
