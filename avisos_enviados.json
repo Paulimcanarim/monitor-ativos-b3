@@ -81,7 +81,9 @@
     "https://news.google.com/rss/articles/CBMigwFBVV95cUxQMGdLU3Z6TEVXaW9QaXdWRmlCMTluc3h4VDVpdDFhdk1zYjlyN3ZlczJ4UDE4Q042anVGRFQ2NDFYeTNaN3FJYk4wNTAxOWZKcTBLMGlxMEJaMlVNQmFQVDI3ZXE0eXFLanRJV25GTWh2RHFIQUNBODVvMi1oSnRHZDJpZw?oc=5",
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbDRZbHNiZk8yMWozMFBMd1dmZ2JUOU9nSXAxZWxQWWZkcGh4M1RJRkVuYXphVVVCNEgwaW95cG45QzVqR3VBdVVudlJQUDBSTE9nSC1rdXFNdU9WUi1NblhXSnRnaGlFQ0FoZzR1bFhUWlpnNGt2TW9oTzlrN2t4Y19TcE4tQVpiT1FUVjR5aGZNUHg2bTI0VVJob0dqem9STUItS3FKTzJpdVMy?oc=5",
     "https://news.google.com/rss/articles/CBMiekFVX3lxTE9LNmJ4MVhmdWxqQVc2OUpYYnJydjVadC00VXVhbmd3MFB4Q243V09HV3BQY21CZFM0MlZ6U0I3Z0JDWFFnNW9QcFo0OXdWdlNWMk1GdWdTUGl5U1BYNjN4VG82a3QxV2dmWkVvU01WeFVKVWIzQnpVUnh30gF_QVVfeXFMTm5hTkVSUG9LZS1uamNaM0hvbWI4TllzYXZxM0FlNklqRTc0T0pqQm5ONWt2WjdfM3ZQY0lfRldvakUzamZIcXVEckpVTG1UVVhHUWdVbW9reUttVUhpRFRKOFFtcUZWNGlic1czT3BDc1Fwa2kyQ043bTl5bzY0aw?oc=5",
-    "https://news.google.com/rss/articles/CBMikwFBVV95cUxOcWhWNFhuc0xCVW5pUDhaUXRyaVU5R2s5eFZPVkVWUW1qaElyN1ZZZzJoY0ZxVm9TNEhpUlBZQ1lGTS1pWmtrNzhHZ19kc1hLU1FmOFdNU0FuTkpfT0hEZ05FcHZsR3dLZURJN0liWENXaG1jNDBYOGlXaWZoQlZsTzFCck1lVUxrbnlGbUpvZEJ4dW8?oc=5"
+    "https://news.google.com/rss/articles/CBMikwFBVV95cUxOcWhWNFhuc0xCVW5pUDhaUXRyaVU5R2s5eFZPVkVWUW1qaElyN1ZZZzJoY0ZxVm9TNEhpUlBZQ1lGTS1pWmtrNzhHZ19kc1hLU1FmOFdNU0FuTkpfT0hEZ05FcHZsR3dLZURJN0liWENXaG1jNDBYOGlXaWZoQlZsTzFCck1lVUxrbnlGbUpvZEJ4dW8?oc=5",
+    "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQZnNfR0dMcUY2bTh1UGdzN2c3b2FONmxMX0ZOcVp1cWs2YVJyU0pRMUtYS09kM08wbnlfbUUzMk5jYmRGR194d25lNV9ESmhGZ0d3VGNrbG5NR2lWeFBPaG5GMFpmM0o2bHUzWmo3TjRvQ19nVVpHckJ1ckpnSFVOYzdzTlctYXN1WXNXaGNLTjNFQ1M4dG9kd3g1MFEzUk9NeF9JcjA0WTY0eTkybkVaUGdVMTY2YktFbFVDMjJkOHZlRlhhNEFJZVQwTkZ2SlQzWEhV?oc=5",
+    "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPam5lOWxjaWNZbF9uQmlyMHIzSFBEWjhMQUU1VGhJY094dGtINUlWVzBwcGtzdmhhRDVtdF9wR3dFdjNIN0FMakV3MDV5eXZSZlZibGRQazdlNmppalMxaGM2S1NtYUQ2X0N6aTZQd0FndURfODFKOE1NbFM4TkF2c2VnV0l3OHBCMlpZcS1xRG14TTZ4RHNscnJkYzFmbFJENzJFSERQbUx0WWtiV2tfdmFkSnY3TnZkeWJFMWVVTXdvUTlRcHhuWUxXRElZbWtyWGRDYjNETXg?oc=5"
   ],
   "titulos": [
     "BBDC4:bbdc4 banco bradesco resultados dividendos cotacao e indicadores",
@@ -165,7 +167,9 @@
     "BBDC4:jcp:3 9:bradesco_r_3_9_bi",
     "BBDC4:jcp:3 9:bradesco_jcp_complementar_r_3",
     "CMIG4:outro:329 5",
-    "ALZR11:dividendo:0 085"
+    "ALZR11:dividendo:0 085",
+    "CXSE3:outro:2026",
+    "BBSE3:dividendo:sem_num"
   ],
   "datacoms": {
     "SNAG11:2026-12-07:2026-12-05": true,
